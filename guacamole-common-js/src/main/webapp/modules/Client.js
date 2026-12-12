@@ -1756,7 +1756,7 @@ Guacamole.Client = function(tunnel) {
             const offsetY = parseInt(parameters[0]) === 0 ? guac_client.offsetY : 0;
 
             const layer = getLayer(parseInt(parameters[0]));
-            const x = parseInt(parameters[0]) - offsetX;
+            const x = parseInt(parameters[1]) - offsetX;
             const y = parseInt(parameters[2]) - offsetY;
 
             display.moveTo(layer, x, y);
