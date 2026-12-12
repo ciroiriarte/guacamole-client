@@ -261,6 +261,16 @@ angular.module('client').directive('guacClientSecondary', [function guacClient()
             guacManageMonitor.pushBroadcastMessage('keyup', keysym);
         };
 
+        // Release any held keys when this window loses focus, otherwise a
+        // modifier held while switching windows stays pressed remotely
+        const releaseKeys = function releaseKeys() {
+            keyboard.reset();
+        };
+        $window.addEventListener('blur', releaseKeys);
+        $scope.$on('$destroy', function removeBlurListener() {
+            $window.removeEventListener('blur', releaseKeys);
+        });
+
     }];
 
     return directive;
