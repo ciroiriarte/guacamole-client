@@ -743,7 +743,7 @@ angular.module('client').controller('clientController', ['$scope', '$routeParams
      */
     var FULLSCREEN_MENU_ACTION = {
         name      : 'CLIENT.ACTION_FULLSCREEN',
-        classname : 'fullscreen action',
+        className : 'fullscreen action',
         callback  : function fullscreen() {
             
             guacFullscreen.toggleFullscreenMode();
