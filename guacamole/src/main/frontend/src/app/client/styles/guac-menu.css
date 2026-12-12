@@ -150,6 +150,11 @@
     color: grey;
 }
 
+#guac-menu #multi-monitor .monitor-error {
+    color: #a00;
+    margin: 0.5em 0 0 0;
+}
+
 #guac-menu #share-links {
 
     padding: 1em;

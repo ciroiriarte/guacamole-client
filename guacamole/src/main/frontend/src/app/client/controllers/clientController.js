@@ -804,8 +804,11 @@ angular.module('client').controller('clientController', ['$scope', '$routeParams
         if (guacManageMonitor.monitorLimitReached())
             return;
 
-        // Add or remove additional monitor
-        guacManageMonitor.addMonitor();
+        // Open the additional monitor. If the browser refused to open the
+        // window, keep the menu open and explain why.
+        $scope.addMonitorBlocked = !guacManageMonitor.addMonitor();
+        if ($scope.addMonitorBlocked)
+            return;
 
         // Close menu
         $scope.menu.shown = false;

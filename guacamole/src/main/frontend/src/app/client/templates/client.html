@@ -116,6 +116,7 @@
                         <div class="add-monitor" ng-class="{'disabled': disableAddMonitor}" ng-click="addMonitor()">
                              {{'CLIENT.ACTION_ADD_MONITOR' | translate}}
                         </div>
+                        <p class="monitor-error" role="alert" ng-if="addMonitorBlocked">{{'CLIENT.ERROR_MONITOR_POPUP_BLOCKED' | translate}}</p>
                     </div>
                 </div>
 

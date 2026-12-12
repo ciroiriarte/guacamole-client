@@ -25,6 +25,7 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
 
     // Required services
     const $window        = $injector.get('$window');
+    const $rootScope     = $injector.get('$rootScope');
     const guacFullscreen = $injector.get('guacFullscreen');
 
     /**
@@ -352,20 +353,34 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
 
     /**
      * Open an additional monitor window.
+     *
+     * @returns {!boolean}
+     *     true if the window was opened, false if the browser refused to
+     *     open it (for example because pop-ups are blocked).
      */
     service.addMonitor = function addMonitor() {
 
         // New monitor id
-        lastMonitorId++;
+        const monitorId = lastMonitorId + 1;
 
         // New window parameters. The channel id is carried in the URL so the
         // secondary window joins this connection's channel (and no other).
-        const windowUrl  = './#/secondaryMonitor/' + lastMonitorId + '/' + channelId;
-        const windowId   = 'monitor' + lastMonitorId;
+        // The window name is also scoped to the channel, so that monitor
+        // windows of two connections open in the same browser do not replace
+        // each other.
+        const windowUrl  = './#/secondaryMonitor/' + monitorId + '/' + channelId;
+        const windowId   = 'monitor-' + channelId + '-' + monitorId;
         const windowSize = 'width=800,height=600';
 
-        // Open new window
-        monitors[lastMonitorId] = $window.open(windowUrl, windowId, windowSize);
+        // Open new window. A blocked pop-up yields null, and must not take a
+        // monitor slot.
+        const monitorWindow = $window.open(windowUrl, windowId, windowSize);
+        if (!monitorWindow)
+            return false;
+
+        lastMonitorId = monitorId;
+        monitors[monitorId] = monitorWindow;
+        return true;
 
     };
 
@@ -395,6 +410,11 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
             top: 0,
             monitorId: monitorId,
         });
+
+        // The close may come from outside a digest (the window was closed by
+        // the user, or the monitor vanished from the layout); refresh the
+        // menu so the monitor count and add button reflect it
+        $rootScope.$evalAsync();
 
     }
 
@@ -632,6 +652,17 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
      * Trigger a resize event if the window position has changed.
      */
     function updatePosition() {
+
+        // Release monitors whose window is gone without having announced
+        // it (closed while unresponsive, crashed, or killed), so that their
+        // slot and their area of the remote display are freed
+        if (monitorType === "primary") {
+            for (const id of Object.keys(monitors)) {
+                if (monitors[id].closed)
+                    service.closeMonitor(id);
+            }
+        }
+
         if (!positionHasChanged() || !client)
             return;
 
