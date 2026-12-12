@@ -113,9 +113,14 @@
                 <div class="menu-section" id="multi-monitor" ng-if="showAddMonitor()">
                     <h3>{{'CLIENT.SECTION_HEADER_MULTI_MONITOR' | translate}}</h3>
                     <div class="content">
-                        <div class="add-monitor" ng-class="{'disabled': disableAddMonitor}" ng-click="addMonitor()">
-                             {{'CLIENT.ACTION_ADD_MONITOR' | translate}}
-                        </div>
+                        <p class="description">{{'CLIENT.HELP_MULTI_MONITOR' | translate}}</p>
+                        <button type="button" class="add-monitor" ng-disabled="disableAddMonitor" ng-click="addMonitor()">
+                            {{'CLIENT.ACTION_ADD_MONITOR' | translate}}
+                        </button>
+                        <p class="monitor-status" aria-live="polite">
+                            {{'CLIENT.INFO_MONITORS_OPEN' | translate:monitorStatus}}
+                            <span ng-if="monitorLimitReached">{{'CLIENT.INFO_MONITOR_LIMIT_REACHED' | translate}}</span>
+                        </p>
                         <p class="monitor-error" role="alert" ng-if="addMonitorBlocked">{{'CLIENT.ERROR_MONITOR_POPUP_BLOCKED' | translate}}</p>
                     </div>
                 </div>

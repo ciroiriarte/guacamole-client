@@ -64,7 +64,7 @@
     "CLIENT" : {
 
         "ACTION_ACKNOWLEDGE"               : "@:APP.ACTION_ACKNOWLEDGE",
-        "ACTION_ADD_MONITOR"               : "Add an additional screen",
+        "ACTION_ADD_MONITOR"               : "Add screen",
         "ACTION_CANCEL"                    : "@:APP.ACTION_CANCEL",
         "ACTION_CLEAR_CLIENT_MESSAGES"     : "@:APP.ACTION_CLEAR",
         "ACTION_CLEAR_COMPLETED_TRANSFERS" : "@:APP.ACTION_CLEAR",
@@ -135,10 +135,13 @@
         "HELP_MOUSE_MODE"          : "Determines how the remote mouse behaves with respect to touches.",
         "HELP_MOUSE_MODE_ABSOLUTE" : "Tap to click. The click occurs at the location of the touch.",
         "HELP_MOUSE_MODE_RELATIVE" : "Drag to move the mouse pointer and tap to click. The click occurs at the location of the pointer.",
+        "HELP_MULTI_MONITOR"       : "Each additional screen opens in a new browser window and extends the remote desktop to the right, in the order screens are opened. Close a window to remove its screen.",
         "HELP_SERIAL"              : "Send out-of-band signals to the connected serial device: a break (e.g. to interrupt boot or enter password recovery on network device consoles), or a change in the state of the DTR and RTS control lines.",
         "HELP_SHARE_LINK"          : "The current connection is being shared, and can be accessed by anyone with the following {LINKS, plural, one{link} other{links}}:",
 
         "INFO_ANONYMOUS_USER_COUNT" : "Anonymous{COUNT, plural, one{} other{ (#)}}",
+        "INFO_MONITOR_LIMIT_REACHED" : "Close a screen to add another.",
+        "INFO_MONITORS_OPEN"        : "{OPEN} of {MAX} additional {MAX, plural, one{screen} other{screens}} open.",
         "INFO_CONNECTION_SHARED"    : "This connection is now shared.",
         "INFO_NO_FILE_TRANSFERS"    : "No file transfers.",
         "INFO_USER_COUNT"           : "{USERNAME}{COUNT, plural, one{} other{ (#)}}",

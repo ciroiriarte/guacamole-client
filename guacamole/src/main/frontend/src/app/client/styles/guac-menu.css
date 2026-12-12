@@ -145,9 +145,24 @@
     background-image: url('images/protocol-icons/guac-monitor.svg');
 }
 
-#guac-menu #multi-monitor .add-monitor.disabled {
-    pointer-events: none;
-    color: grey;
+#guac-menu #multi-monitor .add-monitor {
+    display: block;
+    width: 100%;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+}
+
+#guac-menu #multi-monitor .add-monitor:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    border-color: rgba(0, 0, 0, 0.125);
+}
+
+#guac-menu #multi-monitor .monitor-status {
+    font-size: 0.9em;
+    margin: 0.5em 0 0 0;
 }
 
 #guac-menu #multi-monitor .monitor-error {
