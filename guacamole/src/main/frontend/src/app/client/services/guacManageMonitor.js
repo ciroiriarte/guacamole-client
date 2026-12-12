@@ -374,6 +374,16 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
     };
 
     /**
+     * Get the maximum number of secondary monitors allowed.
+     *
+     * @returns {!number}
+     *     The maximum number of secondary monitors allowed.
+     */
+    service.getMaxSecondaryMonitors = function getMaxSecondaryMonitors() {
+        return maxSecondaryMonitors;
+    };
+
+    /**
      * Open an additional monitor window.
      *
      * @returns {!boolean}

@@ -781,8 +781,17 @@ angular.module('client').controller('clientController', ['$scope', '$routeParams
         if (secondaryMonitorsAllowed < 1 || !guacManageMonitor.supported())
             return false;
 
-        // Disable button when the limit is reached (still visible)
-        $scope.disableAddMonitor = guacManageMonitor.monitorLimitReached();
+        // Disable button when the limit is reached or the connection is not
+        // established (still visible)
+        $scope.monitorLimitReached = guacManageMonitor.monitorLimitReached();
+        $scope.disableAddMonitor = $scope.monitorLimitReached
+                || $scope.focusedClient.clientState.connectionState !== 'CONNECTED';
+
+        // Values for the open-screens status line
+        $scope.monitorStatus = {
+            OPEN : guacManageMonitor.getMonitorCount() - 1,
+            MAX  : guacManageMonitor.getMaxSecondaryMonitors()
+        };
 
         return true;
         
