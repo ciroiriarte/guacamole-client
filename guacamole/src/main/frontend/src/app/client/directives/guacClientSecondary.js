@@ -50,6 +50,7 @@ angular.module('client').directive('guacClientSecondary', [function guacClient()
         const $window           = $injector.get('$window');
         const clipboardService  = $injector.get('clipboardService');
         const guacManageMonitor = $injector.get('guacManageMonitor');
+        const $timeout          = $injector.get('$timeout');
 
         /**
          * The current Guacamole client instance.
@@ -124,6 +125,22 @@ angular.module('client').directive('guacClientSecondary', [function guacClient()
         };
 
         /**
+         * Promise representing the pending resize timeout.
+         */
+        let resizePromise = null;
+
+        /**
+         * Timestamp (in milliseconds) before which outbound resize requests are
+         * suppressed because the display was just resized by the server. Element
+         * resizes during this window are echoes of that remote resize rather than
+         * genuine user intent; forwarding them back produces a resize feedback
+         * loop that prevents the (combined) display from ever settling.
+         *
+         * @type Number
+         */
+        let suppressSendUntil = 0;
+
+        /**
          * Scales the display so that this monitor's region fits the window.
          * The size requested from the server is in device pixels (CSS size
          * multiplied by devicePixelRatio), so without scaling the display
@@ -138,36 +155,62 @@ angular.module('client').directive('guacClientSecondary', [function guacClient()
                     main.offsetHeight / height));
         };
 
-        // Refit whenever the server resizes this display
-        display.onresize = fitDisplay;
+        // Suppress the resize echo produced when the server resizes this display
+        display.onresize = function displayResized() {
+            suppressSendUntil = Date.now() + 700;
+            fitDisplay();
+        };
 
         // Adjust the display scaling according to the window size.
         $scope.mainElementResized = function mainElementResized() {
 
-            // Keep the current display fitted while the new size is negotiated
-            fitDisplay();
+            if (resizePromise) {
+                $timeout.cancel(resizePromise);
+            }
 
-            const pixelDensity = $window.devicePixelRatio ?? 1;
-            const width  = main.offsetWidth  * pixelDensity;
-            const height = main.offsetHeight * pixelDensity;
-            const top    = window.screenY;
-            const left   = window.screenX;
+            resizePromise = $timeout(function() {
+                if (!main.offsetWidth || !main.offsetHeight)
+                    return;
 
-            const size = {
-                width: width,
-                height: height,
-                top: top,
-                left: left,
-                monitorId: guacManageMonitor.monitorId,
-            };
+                // Keep the current display fitted while the new size is
+                // negotiated
+                fitDisplay();
 
-            // Send resize event to main window
-            guacManageMonitor.pushBroadcastMessage('size', size);
+                // Ignore element-resize echoes triggered by a recent remote
+                // display resize; re-check once the window has elapsed so a
+                // genuine pending resize is not lost.
+                const now = Date.now();
+                if (now < suppressSendUntil) {
+                    resizePromise = $timeout($scope.mainElementResized,
+                            suppressSendUntil - now);
+                    return;
+                }
+
+                const pixelDensity = $window.devicePixelRatio ?? 1;
+                const width  = main.offsetWidth  * pixelDensity;
+                const height = main.offsetHeight * pixelDensity;
+                const top    = window.screenY;
+                const left   = window.screenX;
+
+                const size = {
+                    width: width,
+                    height: height,
+                    top: top,
+                    left: left,
+                    monitorId: guacManageMonitor.monitorId,
+                };
+
+                // Send resize event to main window
+                guacManageMonitor.pushBroadcastMessage('size', size);
+            }, 250);
 
             // Remove scrollbars
-            document.querySelector('.client-main').style.overflow = 'hidden';
+            const clientMain = document.querySelector('.client-main');
+            if (clientMain) {
+                clientMain.style.overflow = 'hidden';
+            }
 
-        }
+        };
 
         // Ready for resize
         $scope.mainElementResized();
