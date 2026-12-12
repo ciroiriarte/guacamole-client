@@ -131,7 +131,7 @@
         "HELP_MOUSE_MODE"          : "Détermine comment la souris distante se comporte selon les évènements.",
         "HELP_MOUSE_MODE_ABSOLUTE" : "Appuyer pour cliquer. Le clic s'effectue à l'endroit de l'appui.",
         "HELP_MOUSE_MODE_RELATIVE" : "Glisser pour déplacer le pointeur de la souris et appuyer pour cliquer. Le clic s'effectue à l'endroit du pointeur.",
-        "HELP_MULTI_MONITOR"       : "Chaque écran supplémentaire s'ouvre dans une nouvelle fenêtre du navigateur et étend le bureau distant vers la droite, dans l'ordre d'ouverture. Fermez une fenêtre pour retirer son écran.",
+        "HELP_MULTI_MONITOR"       : "Chaque écran supplémentaire s'ouvre dans une nouvelle fenêtre du navigateur et étend le bureau distant. Si le bureau distant le permet, les écrans sont disposés comme leurs fenêtres ; sinon, ils sont ajoutés vers la droite dans l'ordre d'ouverture. Fermez une fenêtre pour retirer son écran.",
         "HELP_SHARE_LINK"          : "La connexion actuelle est en cours de partage et est accessible à toute personne possédant {LINKS, plural, one{le lien suivant} other{les liens suivants}}\u202F:",
 
         "INFO_ANONYMOUS_USER_COUNT" : "Anonyme{COUNT, plural, one{} other{s (#)}}",

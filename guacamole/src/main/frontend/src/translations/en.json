@@ -135,7 +135,7 @@
         "HELP_MOUSE_MODE"          : "Determines how the remote mouse behaves with respect to touches.",
         "HELP_MOUSE_MODE_ABSOLUTE" : "Tap to click. The click occurs at the location of the touch.",
         "HELP_MOUSE_MODE_RELATIVE" : "Drag to move the mouse pointer and tap to click. The click occurs at the location of the pointer.",
-        "HELP_MULTI_MONITOR"       : "Each additional screen opens in a new browser window and extends the remote desktop to the right, in the order screens are opened. Close a window to remove its screen.",
+        "HELP_MULTI_MONITOR"       : "Each additional screen opens in a new browser window and extends the remote desktop. Where the remote desktop supports it, screens are arranged like their windows; otherwise they are added to the right in the order they are opened. Close a window to remove its screen.",
         "HELP_SERIAL"              : "Send out-of-band signals to the connected serial device: a break (e.g. to interrupt boot or enter password recovery on network device consoles), or a change in the state of the DTR and RTS control lines.",
         "HELP_SHARE_LINK"          : "The current connection is being shared, and can be accessed by anyone with the following {LINKS, plural, one{link} other{links}}:",
 
