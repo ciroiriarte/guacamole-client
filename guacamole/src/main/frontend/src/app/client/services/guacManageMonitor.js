@@ -547,8 +547,9 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
      * top value of the monitor and the top value of the primary monitor.
      * This is used to calculate the Y offset to send to guacd.
      *
-     * @param {number} id
-     *     The id of the monitor.
+     * @param {number|string} id
+     *     The id of the monitor. Ids read back from the keys of
+     *     monitorsInfos.details are strings.
      * @param {number} top
      *     The top value of the monitor.
      *
@@ -560,10 +561,12 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
         const primaryMonitorId = 0;
 
         // If this is the primary monitor, return 0
-        if (id === primaryMonitorId)
+        if (Number(id) === primaryMonitorId)
             return 0;
 
-        return top - Math.abs(monitorsInfos.details[primaryMonitorId].top ?? 0);
+        // The primary's top may be negative (a display above the system's
+        // main display), so it is subtracted as is
+        return top - (monitorsInfos.details[primaryMonitorId]?.top ?? 0);
     }
 
     /**
