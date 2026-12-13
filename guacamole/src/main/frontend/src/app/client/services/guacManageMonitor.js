@@ -122,6 +122,69 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
         rendered: {},
     };
 
+    /**
+     * How long, in milliseconds, a monitor may be missing from the layout
+     * reported by the server before its window is closed. While the remote
+     * desktop reconfigures its monitors, a layout can briefly omit a monitor
+     * that is still being set up; a monitor the remote desktop never creates
+     * is closed once this period has passed, even if no further layout
+     * update arrives.
+     *
+     * @type Number
+     */
+    const MISSING_MONITOR_GRACE_PERIOD = 5000;
+
+    /**
+     * How long, in milliseconds, a newly requested monitor may take to appear
+     * in the layout reported by the server before its window is closed. The
+     * server may refuse a monitor (for example because the combined desktop
+     * would be too large), in which case no layout including it ever arrives.
+     *
+     * @type Number
+     */
+    const NEW_MONITOR_GRACE_PERIOD = 10000;
+
+    /**
+     * Pending timers which close a monitor missing from the reported layout,
+     * by monitor id.
+     *
+     * @type Object.<String, Number>
+     */
+    const missingMonitorTimers = {};
+
+    /**
+     * Schedules the close of a monitor that is missing from the reported
+     * layout, unless a close is already pending for it.
+     *
+     * @param {String|Number} monitorId
+     *     The id of the monitor.
+     *
+     * @param {Number} delay
+     *     How long, in milliseconds, to wait before closing the monitor.
+     */
+    function scheduleMissingMonitorClose(monitorId, delay) {
+        if (!missingMonitorTimers[monitorId])
+            missingMonitorTimers[monitorId] = $window.setTimeout(
+                function closeMissingMonitor() {
+                    delete missingMonitorTimers[monitorId];
+                    service.closeMonitor(monitorId);
+                }, delay);
+    }
+
+    /**
+     * Cancels the pending close of a monitor that was missing from the
+     * reported layout, if any.
+     *
+     * @param {String|Number} monitorId
+     *     The id of the monitor.
+     */
+    function cancelMissingMonitorClose(monitorId) {
+        if (missingMonitorTimers[monitorId]) {
+            $window.clearTimeout(missingMonitorTimers[monitorId]);
+            delete missingMonitorTimers[monitorId];
+        }
+    }
+
     const service = {};
 
     /**
@@ -406,6 +469,8 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
         if (!monitors[monitorId])
             return;
 
+        cancelMissingMonitorClose(monitorId);
+
         // Close monitor
         if (!monitors[monitorId].closed)
             monitors[monitorId].close();
@@ -476,8 +541,18 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
             requestedClient.sendSize(0, 0, monitorPosition, 0);
 
         // Send new size to guacd
-        else
+        else {
+
+            // A new secondary monitor must appear in the layout reported by
+            // the server, which may refuse it
+            if (monitors[size.monitorId]
+                    && !monitorsInfos.rendered[size.monitorId])
+                scheduleMissingMonitorClose(size.monitorId,
+                        NEW_MONITOR_GRACE_PERIOD);
+
             sendAllSizes(requestedClient);
+
+        }
 
         // Push informations to all monitors
         service.pushBroadcastMessage('monitorsInfos', monitorsInfos);
@@ -734,12 +809,15 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
 
         for (const [id, pos] of Object.entries(monitorsInfos.map)) {
 
-            // If the monitor is not in the layout, it is not known by
-            // guacd anymore, so we close it
+            // A monitor missing from the layout is closed only if it is still
+            // missing once the grace period has passed
             if (!layout[pos]) {
-                service.closeMonitor(id);
+                scheduleMissingMonitorClose(id, MISSING_MONITOR_GRACE_PERIOD);
                 continue;
             }
+
+            // The monitor is present again
+            cancelMissingMonitorClose(id);
 
             if (!monitorsInfos.rendered[id])
                 monitorsInfos.rendered[id] = {};
