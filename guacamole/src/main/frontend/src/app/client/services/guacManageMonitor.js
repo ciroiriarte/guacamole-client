@@ -554,7 +554,7 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
      *     The top value of the monitor.
      *
      * @return {number}
-     *     The top offset of the monitor, in pixels.
+     *     The top offset of the monitor, in device pixels.
      */
     function getTopOffset(id, top) {
 
@@ -566,7 +566,22 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
 
         // The primary's top may be negative (a display above the system's
         // main display), so it is subtracted as is
-        return top - (monitorsInfos.details[primaryMonitorId]?.top ?? 0);
+        const offset = top - (monitorsInfos.details[primaryMonitorId]?.top ?? 0);
+
+        // Window positions (screenX/screenY) are in CSS pixels, while the
+        // sizes sent with them are in device pixels
+        return Math.round(offset * getPixelDensity());
+    }
+
+    /**
+     * Get the ratio between device pixels and CSS pixels of this window,
+     * the factor already applied to the monitor sizes sent to guacd.
+     *
+     * @return {number}
+     *     The device pixel ratio, or 1 if unavailable.
+     */
+    function getPixelDensity() {
+        return $window.devicePixelRatio || 1;
     }
 
     /**
