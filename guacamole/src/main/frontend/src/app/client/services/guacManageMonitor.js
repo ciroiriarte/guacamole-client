@@ -132,6 +132,17 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
      */
     let requestedSize = null;
 
+    /**
+     * The position of the primary monitor's window when monitor sizes were
+     * last sent, or null if none have been sent. The offsets of all other
+     * monitors are relative to this position. It is kept apart from
+     * monitorsInfos.details, which has no entry for the primary until its
+     * window is resized.
+     *
+     * @type {?Object}
+     */
+    let primaryPosition = null;
+
     const service = {};
 
     /**
@@ -562,6 +573,12 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
      *     The Guacamole client to send the sizes to.
      */
     function sendAllSizes(requestedClient) {
+
+        primaryPosition = {
+            left: $window.screenX ?? 0,
+            top:  $window.screenY ?? 0
+        };
+
         // Loop through all monitors and send their sizes to guacd
         for (const [id, details] of Object.entries(monitorsInfos.details)) {
             requestedClient.sendSize(
@@ -598,7 +615,7 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
 
         // The primary's top may be negative (a display above the system's
         // main display), so it is subtracted as is
-        const offset = top - (monitorsInfos.details[primaryMonitorId]?.top ?? 0);
+        const offset = top - (primaryPosition?.top ?? 0);
 
         // Window positions (screenX/screenY) are in CSS pixels, while the
         // sizes sent with them are in device pixels
@@ -681,18 +698,6 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
     };
 
     /**
-     * Get the size and position last sent for this window.
-     *
-     * @returns {?Object}
-     *     The size and position last sent, or a false value if none.
-     */
-    function getLastSize() {
-        return monitorType === "primary"
-            ? monitorsInfos.details[service.monitorId]
-            : requestedSize;
-    }
-
-    /**
      * Check if the window position has changed since the last check.
      * This is used to avoid unnecessary updates.
      *
@@ -700,14 +705,16 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
      *     True if the position has changed, false otherwise.
      */
     function positionHasChanged() {
-        const monitorDetails = getLastSize();
+        const lastPosition = monitorType === "primary"
+            ? primaryPosition
+            : requestedSize;
 
         // Monitor not initialized
-        if (!monitorDetails)
+        if (!lastPosition)
             return false;
 
-        return monitorDetails.left !== window.screenX
-            || monitorDetails.top  !== window.screenY;
+        return lastPosition.left !== window.screenX
+            || lastPosition.top  !== window.screenY;
     }
 
     /**
@@ -728,23 +735,19 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
         if (!positionHasChanged() || !client)
             return;
 
-        const monitorDetails = getLastSize();
-
-        // Update the position of the monitor
-        monitorDetails.left      = window.screenX ?? 0;
-        monitorDetails.top       = window.screenY ?? 0;
-        monitorDetails.monitorId = service.monitorId;
-
-        // Send size event to guacd and update monitorsInfos if this is the
-        // primary monitor
+        // Moving the primary monitor changes the offsets of all others
         if (monitorType === "primary") {
-            service.sendSize(client, monitorDetails);
+            sendAllSizes(client);
             return;
         }
 
-        // Send broadcast message to primary monitor if this is a secondary
-        // monitor
-        service.requestSize(monitorDetails);
+        // Update the position of the monitor
+        requestedSize.left = window.screenX ?? 0;
+        requestedSize.top  = window.screenY ?? 0;
+
+        // Send broadcast message to the primary monitor, which sends the size
+        // to guacd
+        service.requestSize(requestedSize);
     }
 
     /**
