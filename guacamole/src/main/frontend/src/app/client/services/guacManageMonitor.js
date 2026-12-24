@@ -332,6 +332,12 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
      */
     service.setClient = function setClient(guac_client) {
 
+        // The recorded size of the primary monitor was sent to the previous
+        // client and must not be sent to another. The new client is given the
+        // current size when it connects.
+        if (monitorType === "primary" && client !== guac_client)
+            delete monitorsInfos.details[0];
+
         client  = guac_client;
         display = client.getDisplay();
 
