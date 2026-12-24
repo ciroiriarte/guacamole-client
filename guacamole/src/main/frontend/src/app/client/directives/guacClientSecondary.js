@@ -162,7 +162,7 @@ angular.module('client').directive('guacClientSecondary', [function guacClient()
             };
 
             // Send resize event to main window
-            guacManageMonitor.pushBroadcastMessage('size', size);
+            guacManageMonitor.requestSize(size);
 
             // Remove scrollbars
             document.querySelector('.client-main').style.overflow = 'hidden';

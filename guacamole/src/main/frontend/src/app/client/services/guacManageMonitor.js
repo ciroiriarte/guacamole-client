@@ -122,6 +122,16 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
         rendered: {},
     };
 
+    /**
+     * The size and position this window last requested from the primary, or
+     * null if none or if this window is the primary. The copy within
+     * monitorsInfos cannot be used instead, as it is replaced each time the
+     * primary sends its own, which may not include the latest request yet.
+     *
+     * @type {?Object}
+     */
+    let requestedSize = null;
+
     const service = {};
 
     /**
@@ -321,6 +331,18 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
             client.ondisconnect = service.closeAllMonitors;
 
     }
+
+    /**
+     * Request a new size for this secondary monitor. The request is sent to
+     * the primary monitor window, which forwards it to guacd.
+     *
+     * @param {!Object} size
+     *     The size object containing width, height, top, left and monitorId.
+     */
+    service.requestSize = function requestSize(size) {
+        requestedSize = size;
+        service.pushBroadcastMessage('size', size);
+    };
 
     /**
      * Push broadcast message containing instructions that allows additional
@@ -649,6 +671,18 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
     };
 
     /**
+     * Get the size and position last sent for this window.
+     *
+     * @returns {?Object}
+     *     The size and position last sent, or a false value if none.
+     */
+    function getLastSize() {
+        return monitorType === "primary"
+            ? monitorsInfos.details[service.monitorId]
+            : requestedSize;
+    }
+
+    /**
      * Check if the window position has changed since the last check.
      * This is used to avoid unnecessary updates.
      *
@@ -656,7 +690,7 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
      *     True if the position has changed, false otherwise.
      */
     function positionHasChanged() {
-        const monitorDetails = monitorsInfos.details[service.monitorId];
+        const monitorDetails = getLastSize();
 
         // Monitor not initialized
         if (!monitorDetails)
@@ -684,7 +718,7 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
         if (!positionHasChanged() || !client)
             return;
 
-        const monitorDetails = monitorsInfos.details[service.monitorId];
+        const monitorDetails = getLastSize();
 
         // Update the position of the monitor
         monitorDetails.left      = window.screenX ?? 0;
@@ -700,7 +734,7 @@ angular.module('client').factory('guacManageMonitor', ['$injector',
 
         // Send broadcast message to primary monitor if this is a secondary
         // monitor
-        service.pushBroadcastMessage('size', monitorDetails);
+        service.requestSize(monitorDetails);
     }
 
     /**
